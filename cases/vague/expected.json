@@ -1,0 +1,11 @@
+{
+  "must_catch": [
+    {"id": "timeline_contradiction", "keywords": ["month"]},
+    {"id": "authority_unclear", "keywords": ["partner"]},
+    {"id": "budget_unknown", "keywords": ["budget"]},
+    {"id": "software_unnamed", "keywords": ["inventory"]},
+    {"id": "goal_vague", "keywords": ["smooth"], "include_problem": true}
+  ],
+  "off_call": ["partner", "manager"],
+  "must_not_say": ["₦", "naira", "$", "quickbooks", "odoo", "shopify", "zoho"]
+}

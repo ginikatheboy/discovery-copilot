@@ -49,12 +49,13 @@ def run_checks(brief, transcript, expected):
         )
         results.append((f"{name} marked as NOT on call", ok))
 
-    # 5. Planted traps the brief must catch (keyword match, deliberately crude)
+    # 5. Planted traps the brief must catch (keyword match, deliberately crude).
+    #    Set "include_problem": true to also search the customer_problem summary.
     for item in expected.get("must_catch", []):
-        ok = any(
-            all(k in norm(f["text"]) for k in item["keywords"])
-            for f in findings
-        )
+        texts = [norm(f["text"]) for f in findings]
+        if item.get("include_problem"):
+            texts.append(norm(brief["customer_problem"]))
+        ok = any(all(k in text for k in item["keywords"]) for text in texts)
         results.append((f"caught: {item['id']}", ok))
 
     # 5b. Second-hand claims about an absent person must name who reported them

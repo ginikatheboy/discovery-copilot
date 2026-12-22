@@ -1,0 +1,22 @@
+[00:00] Ginika: Good afternoon, Mr. Okafor. Thanks for taking a few minutes—can you hear me okay?
+[00:05] Mr. Okafor (Owner, Sunrise Retail): Yes, yes, I hear you. Please make it quick, I have a delivery waiting.
+[00:11] Ginika: Understood, I'll keep it brief. What's the main thing you're hoping to fix or improve right now?
+[00:17] Mr. Okafor: We just want things to run smoother.
+[00:21] Ginika: Got it. Could you give me an example of what feels slow or messy right now?
+[00:26] Mr. Okafor: Just the day-to-day. Everything takes too long. We just need it better.
+[00:32] Ginika: Fair enough. What tools or apps is your team using to manage the store today?
+[00:38] Mr. Okafor: We use some software for inventory. And WhatsApp.
+[00:43] Ginika: Do you happen to know the name of the inventory software?
+[00:47] Mr. Okafor: No idea. The manager handles it.
+[00:51] Ginika: Okay, we can get that later. When would you ideally want something new up and running?
+[00:57] Mr. Okafor: Honestly, we need it next month.
+[01:01] Ginika: Next month is tight, so it helps to scope early. Who's involved in signing off on a project like this?
+[01:08] Mr. Okafor: It's my shop. I decide these things.
+[01:12] Ginika: Great. And roughly what budget range are you setting aside for this?
+[01:17] Mr. Okafor: Let's not talk numbers yet. Show me what you have first.
+[01:22] Ginika: No problem, we'll leave budget open for now. If we do put a plan together, is there any hard deadline?
+[01:29] Mr. Okafor: Not really. Maybe by the third quarter, once things settle down.
+[01:35] Ginika: Okay, noted. What's the best next step so I'm not keeping you from your delivery?
+[01:41] Mr. Okafor: Just send me a short summary. I'll need to check with my partner before anything happens.
+[01:47] Ginika: Will do—I'll email that over today and wait to hear back. Thanks, Mr. Okafor.
+[01:52] Mr. Okafor: Alright, bye.
