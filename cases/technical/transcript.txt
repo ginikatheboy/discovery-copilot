@@ -1,0 +1,27 @@
+[00:00] Ginika: Hey Devon, thanks for squeezing this in. Can you hear me okay?
+[00:04] Devon (CTO, Kestrel Data): Loud and clear. I’ve got a hard stop in twenty, so let’s jump straight in.
+[00:09] Ginika: Love it. Give me the quick rundown—what’s currently hurting in your pipeline?
+[00:14] Devon: We ingest telemetry through Kafka, process it in Go workers on Kubernetes, and write aggregates into Postgres. Under load, our p99 latency spikes past 1.8 seconds and downstream alerts lag.
+[00:26] Ginika: Got it. What kind of daily volume are those Kafka topics handling right now?
+[00:31] Devon: Roughly about 2 million events a day, give or take. Most of it bursts between 9 AM and 2 PM UTC.
+[00:39] Ginika: And the bottleneck is mostly on the Postgres write path, or are the consumers falling behind?
+[00:45] Devon: Mostly Postgres locks and WAL flushing. We put PgBouncer in front of it and threw two read replicas at the problem, which helped reads, not ingestion.
+[00:56] Ginika: What does "fixed" look like for your team?
+[01:00] Devon: Sub-200ms p99 latency on the ingestion endpoint and real-time anomaly flagging before bad payloads pollute our billing tables.
+[01:10] Ginika: Makes sense. Do you have a target launch date in mind?
+[01:14] Devon: Yeah, our CEO wants this live by March. He’s pushing hard on Q1 enterprise demos.
+[01:21] Ginika: Got it—is he joining any of our technical scoping calls?
+[01:25] Devon: No, he’s heads-down on board prep all month. He trusts engineering to pick the stack, as long as we hit that date.
+[01:33] Ginika: Understood. How would you want us to integrate—consuming directly off Kafka or sitting behind your gRPC gateway?
+[01:40] Devon: Reading off a dedicated Kafka consumer group is cleanest. No extra hop on the hot path, and we can run it in a separate namespace on our EKS cluster.
+[01:51] Ginika: Nice, that keeps coupling low. Any compliance or security requirements we need to clear upfront?
+[01:57] Devon: Hard requirement: we require SOC 2 Type II from any vendor. No exceptions, no "in progress" letters, no bridging docs.
+[02:06] Ginika: Clear. I’ll make sure our compliance package matches that. Anything else on the security review side?
+[02:13] Devon: Just that Maya, our security lead, has to approve any vendor before anything even touches staging. She’s out this week running a tabletop exercise, so we’ll loop her in once we have a short-list.
+[02:27] Ginika: Sounds good. Before we wrap, how long do you retain raw payloads before archiving?
+[02:32] Devon: Thirty days hot in Postgres, then Parquet to S3. Storing hot history gets expensive fast when you’re pulling 20 million events a day, so we keep the retention window tight.
+[02:44] Ginika: That makes sense. Anything around schema drift or dead-letter queues I should factor into the proposal?
+[02:51] Devon: Everything’s Protobuf-enforced at the edge, and failed deserializations go straight to a DLQ topic. Just make sure your retry logic is idempotent.
+[03:00] Ginika: Will do. I’ll send over a Kafka integration sketch, p99 latency benchmarks, and our SOC 2 Type II report before end of day.
+[03:09] Devon: Perfect. Shoot that to me, I’ll skim it tonight, and we’ll set up a follow-up once Maya is back. Gotta run—thanks, Ginika!
+[03:17] Ginika: Thanks, Devon. Talk soon.

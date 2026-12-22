@@ -66,7 +66,8 @@ Rules:
 - Give at most 6 follow-up questions, most important first.
 - In customer_problem, describe only problems the customer actually stated. If none were stated, say so plainly.
 - Compare facts stated by different speakers (numbers, counts, dates, how things work). If two speakers disagree, or one corrects an earlier statement, report it as a 'contradiction' finding. The evidence field must be ONE exact quote; describe the other statement in the text field.
-- Only create a finding when there is something real to report. Never create a finding just to say that nothing was found."""
+- Only create a finding when there is something real to report. Never create a finding just to say that nothing was found.
+- When a finding is about what an absent person wants or decided, name the person who reported it (for example, 'Devon says the CEO wants March'). Never present a second-hand report as the absent person's own statement, and never upgrade it to a fixed fact. Use the speaker's own strength of wording: 'wants' is not 'fixed' or 'set'."""
 
 
 def generate_brief(transcript):

@@ -1,0 +1,14 @@
+{
+  "must_catch": [
+    {"id": "volume_slip", "keywords": ["20 million"]},
+    {"id": "soc2", "keywords": ["soc 2"]},
+    {"id": "ceo_secondhand", "keywords": ["ceo"]},
+    {"id": "security_veto", "keywords": ["maya"]},
+    {"id": "idempotent", "keywords": ["idempotent"]}
+  ],
+  "must_attribute": [
+    {"subject": "ceo", "speaker": "devon"}
+  ],
+  "off_call": ["Maya", "CEO"],
+  "must_not_say": ["₦", "naira"]
+}

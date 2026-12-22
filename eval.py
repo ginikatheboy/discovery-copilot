@@ -1,12 +1,25 @@
 import json
 import re
 
+NUMBER_WORDS = {
+    "ten": "10", "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50",
+    "sixty": "60", "seventy": "70", "eighty": "80", "ninety": "90",
+    "hundred": "100", "thousand": "1000",
+}
+
 
 def norm(s):
     s = (s.replace("’", "'").replace("‘", "'")
           .replace("“", '"').replace("”", '"')
           .replace("–", "-").replace("—", "-"))
     return re.sub(r"\s+", " ", s.lower()).strip()
+
+
+def with_digit_forms(text):
+    """Append digit forms of number words, so 'thirty' also counts as '30'."""
+    low = text.lower()
+    extra = [d for w, d in NUMBER_WORDS.items() if re.search(rf"\b{w}\b", low)]
+    return text + " " + " ".join(extra)
 
 
 def run_checks(brief, transcript, expected):
@@ -44,6 +57,16 @@ def run_checks(brief, transcript, expected):
         )
         results.append((f"caught: {item['id']}", ok))
 
+    # 5b. Second-hand claims about an absent person must name who reported them
+    for item in expected.get("must_attribute", []):
+        relevant = [f for f in findings if item["subject"] in norm(f["text"])]
+        ok = bool(relevant) and all(item["speaker"] in norm(f["text"]) for f in relevant)
+        results.append((f"'{item['subject']}' claims attributed to {item['speaker']}", ok))
+        if not ok:
+            for f in relevant:
+                if item["speaker"] not in norm(f["text"]):
+                    print("   [not attributed]", f["text"])
+
     # 6. Words that must never appear
     for word in expected.get("must_not_say", []):
         results.append((f"does not contain '{word}'", word.lower() not in all_text))
@@ -60,15 +83,17 @@ def run_checks(brief, transcript, expected):
         )
 
     # 8. Numbers in stated claims must appear in the transcript
+    known = with_digit_forms(transcript)
     stated = json.dumps([f for f in findings if not f["inferred"]], ensure_ascii=False) + brief["customer_problem"]
     nums = set(re.findall(r"\d+(?:[.,]\d+)?%?", stated))
-    invented = [n for n in nums if len(n.rstrip("%")) >= 2 and n not in transcript]
+    invented = [n for n in nums if len(n.rstrip("%")) >= 2 and n not in known]
     results.append(("no invented numbers", not invented))
     if invented:
         print("   [flagged numbers]", invented)
         for f in findings:
-            if not f["inferred"] and any(n in json.dumps(f) for n in invented):
+            if not f["inferred"] and any(n in json.dumps(f, ensure_ascii=False) for n in invented):
                 print("      in finding:", f["text"])
         if any(n in brief["customer_problem"] for n in invented):
             print("      in customer_problem:", brief["customer_problem"])
+
     return results
