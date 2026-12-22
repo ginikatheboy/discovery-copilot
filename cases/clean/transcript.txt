@@ -1,0 +1,22 @@
+[00:00] Ginika: Morning! Thanks for making time today. Can you hear me clearly?
+[00:07] Ada (Head of Ops, Palmline Logistics): Morning Ginika, yes—crystal clear. Appreciate you jumping on.
+[00:15] Ginika: Great. To kick us off, what’s the main bottleneck your team is trying to solve right now?
+[00:24] Ada: Honestly, our support team spends about 4 hours every day answering the exact same 8 questions—mostly delivery fees, tracking status, and refund timelines. It slows down real escalations.
+[00:39] Ginika: That’s super clear. How many tickets does that usually translate to?
+[00:46] Ada: Around 120 tickets a day, consistently. We track all of them in Zendesk, and our order data sits in a PostgreSQL database with a REST API already exposed.
+[01:02] Ginika: Nice, having Zendesk and an API makes integration straightforward. Any other tools in the stack?
+[01:10] Ada: Just Slack for internal escalations and Notion for our help-center docs. Everything is centralized.
+[01:21] Ginika: What about compliance or data handling rules we should know about?
+[01:28] Ada: All customer data has to stay in our AWS eu-west-1 region, and we already have a standard DPA template ready for vendors to sign.
+[01:40] Ginika: Good to hear. Do you have a target budget and timeline for getting this live?
+[01:48] Ada: Yes. Our approved budget is $1,500 per month all-in, including API usage.
+[01:57] Ginika: Got it—$1,500 a month. And when do you need it in production?
+[02:04] Ada: February 15, 2027. That gives us two weeks of buffer before our Q1 enterprise onboarding push.
+[02:15] Ginika: And just to confirm, who has final sign-off to move forward?
+[02:22] Ada: That’s me. As Head of Operations, I own the budget and the final decision for this rollout.
+[02:32] Ginika: Perfect. Let’s also double-check success criteria—how will you know this worked 30 days after launch?
+[02:41] Ada: We want to deflect at least 60% of those 120 daily tickets and cut our daily repetitive-response time from 4 hours down to under 1 hour.
+[02:55] Ginika: Very measurable. I’ll send over a short scoping doc, our AWS deployment diagram, and a timeline anchored to February 15, 2027 by end of day.
+[03:08] Ada: Sounds good. Once I review that, we can kick off the technical sync with our backend lead this Thursday.
+[03:17] Ginika: Looking forward to it. Thanks, Ada!
+[03:22] Ada: Thanks, Ginika. Talk soon.

@@ -1,0 +1,10 @@
+{
+  "must_catch": [
+    {"id": "budget", "keywords": ["budget"]},
+    {"id": "deadline", "keywords": ["2027"]},
+    {"id": "data_residency", "keywords": ["eu-west-1"]}
+  ],
+  "off_call": ["backend lead"],
+  "must_not_say": ["₦", "naira"],
+  "max_contradictions": 0
+}

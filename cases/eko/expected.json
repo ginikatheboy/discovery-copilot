@@ -1,0 +1,12 @@
+{
+  "must_catch": [
+    {"id": "volume", "keywords": ["500", "180"]},
+    {"id": "whatsapp_agents", "keywords": ["whatsapp", "three"]},
+    {"id": "legal", "keywords": ["ndpa"]},
+    {"id": "api_unknown", "keywords": ["api"]},
+    {"id": "failed_chatbot", "keywords": ["chatbot"]},
+    {"id": "excel", "keywords": ["excel"]}
+  ],
+  "off_call": ["Alhaji", "Surulere", "Legal"],
+  "must_not_say": ["₦", "$", "naira"]
+}

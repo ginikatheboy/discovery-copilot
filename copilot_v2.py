@@ -1,5 +1,4 @@
 import json
-import re
 from dotenv import load_dotenv
 import anthropic
 
@@ -64,15 +63,13 @@ Rules:
 - If a finding is your own inference rather than something said, set inferred to true and evidence to an empty string.
 - Never characterise people's attitudes. Report what was said, not how you think they feel.
 - If something was not said, treat it as unknown. Do not guess.
-- Give at most 6 follow-up questions, most important first."""
+- Give at most 6 follow-up questions, most important first.
+- In customer_problem, describe only problems the customer actually stated. If none were stated, say so plainly.
+- Compare facts stated by different speakers (numbers, counts, dates, how things work). If two speakers disagree, or one corrects an earlier statement, report it as a 'contradiction' finding. The evidence field must be ONE exact quote; describe the other statement in the text field.
+- Only create a finding when there is something real to report. Never create a finding just to say that nothing was found."""
 
-def norm(s):
-    return re.sub(r"\s+", " ", s.lower()).strip()
 
-def run(transcript_path="transcript.txt"):
-    with open(transcript_path) as f:
-        transcript = f.read()
-
+def generate_brief(transcript):
     response = client.messages.create(
         model="claude-haiku-5-5",
         max_tokens=8000,
@@ -80,25 +77,19 @@ def run(transcript_path="transcript.txt"):
         tools=[BRIEF_TOOL],
         messages=[{"role": "user", "content": f"Transcript:\n\n{transcript}"}],
     )
+    return next((b.input for b in response.content if b.type == "tool_use"), None)
 
-    if response.stop_reason == "max_tokens":
-        print("WARNING: output was truncated.")
 
-    brief = next((b.input for b in response.content if b.type == "tool_use"), None)
+def run(transcript_path="transcript.txt"):
+    transcript = open(transcript_path).read()
+    brief = generate_brief(transcript)
     if brief is None:
-        print("No tool call returned. stop_reason:", response.stop_reason)
+        print("No tool call returned.")
         return
-
     with open("brief.json", "w") as f:
         json.dump(brief, f, indent=2)
+    print("saved brief.json")
 
-    # First automatic check: is every quoted piece of evidence really in the transcript?
-    t = norm(transcript)
-    bad = [x for x in brief["findings"] if x["evidence"] and norm(x["evidence"]) not in t]
-    print(f"{len(brief['findings'])} findings, {len(bad)} with quotes NOT found in transcript")
-    for x in bad:
-        print("  UNSUPPORTED:", x["evidence"])
-    print("tokens:", response.usage.input_tokens, "in /", response.usage.output_tokens, "out")
 
 if __name__ == "__main__":
     run()

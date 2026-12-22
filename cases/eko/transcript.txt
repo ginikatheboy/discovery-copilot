@@ -1,0 +1,32 @@
+[00:00] Ginika: Morning everyone, can you hear me okay? Sorry, I think my mic was muted for a second.
+[00:08] Tunde (Eko Freight Ops): Yeah, yeah, we can hear you. Hi. Hold on, let me tell Chidinma to close the door, the generator just came on.
+[00:19] Ginika: No worries, take your time.
+[00:25] Tunde: Okay, better. So thanks for jumping on. Basically, we're looking to bring in AI for our customer support. Everybody is doing it now and our MD feels we should be on that wave too.
+[00:38] Ginika: Got it. Before we talk about AI specifically, what does a normal day look like for your support team right now? What's breaking?
+[00:47] Tunde: Hmm, I wouldn't say anything is strictly "breaking" per se, we just want to modernize, you know? Get faster, look sharper to clients. Right now people message us on the WhatsApp thing, some call, some send emails. It's a lot.
+[01:02] Chidinma (CS Lead): Yeah, on a busy day we get like 500 tickets a day easy. Sometimes it just piles up when riders are delayed in Lekki or Third Mainland traffic.
+[01:14] Ginika: Five hundred a day—okay. And where are you logging those? Are you using Zendesk, Freshdesk, Intercom?
+[01:22] Chidinma: No, we use our system. The one the guy in Surulere built for us a few years back. Plus a shared Excel sheet for the corporate accounts.
+[01:33] Tunde: And the WhatsApp thing. Don't forget the WhatsApp thing. Two agents share one phone, I think?
+[01:40] Chidinma: Three now, actually. Since last month. Wait—sorry, someone is knocking. Tunde, just explain the API part.
+[01:49] Ginika: Sure. Does that custom system expose any APIs or webhooks we could pull ticket or tracking status from?
+[01:58] Tunde: Uh, I'm not too sure. The developer only comes in when it crashes. We can ask him next week maybe.
+[02:06] Ginika: Okay, good to note. What about data privacy and security? Since you're handling customer addresses, phone numbers, maybe waybill info—any compliance rules we need to respect?
+[02:18] Tunde: Oh! Actually, good you brought that up. Our legal guy did mention something about NDPA and customer data not leaving Nigeria—Wait, Chidinma, did he send that memo?
+[02:29] Chidinma: *back on mic* Sorry about that. Which memo? No, I haven't seen it. Honestly let's not overcomplicate this right now, we just want to see a demo first.
+[02:40] Tunde: Right, right, we can sort the legal stuff out later if we move forward.
+[02:45] Ginika: Noted, I'll flag data residency so it doesn't bite us later. Coming back to volume—earlier you mentioned about 500 tickets a day. Roughly how many of those are just "where is my package?" versus actual complaints or billing?
+[02:59] Chidinma: Well, when I say 500, I meant including all the "ok" and "thank you" replies on WhatsApp and internal rider check-ins. Actual customer tickets? Maybe 180 to 200 a day. Maybe less on Fridays.
+[03:13] Ginika: Ah, okay, that's a helpful distinction. Do you have a budget range or timeline in mind for a pilot?
+[03:21] Tunde: Timeline—ideally yesterday, haha. No, seriously, we'd love something before the end of next quarter. Budget-wise, I don't really sign off on that.
+[03:32] Ginika: Got it. Who does the final sign-off on this?
+[03:36] Tunde: Alhaji—our Managing Director. He's traveling in Abuja right now so he couldn't make this call. Once we have a deck or a prototype he likes, he'll decide whether we go ahead or not.
+[03:49] Ginika: Makes sense. Does he have specific metrics he cares about? Like cutting response time, reducing headcount, or CSAT?
+[03:58] Tunde: He just wants us using AI for customer support so when big enterprise clients ask, we look serious. Oh, and obviously it shouldn't cost too much.
+[04:08] Chidinma: And it has to work with our system and the WhatsApp thing. We're not switching off the Excel sheet either, finance uses it every Monday.
+[04:19] Ginika: Understood. And just to double-check, are there any past failed attempts at automating this?
+[04:26] Tunde: We tried a chatbot vendor in 2024, I think? Some guys from Yaba. It kept telling customers their shipment was delivered when it was still in Ikeja, so we turned it off after two weeks.
+[04:39] Ginika: Ouch, okay—definitely need accurate tracking lookups then. What's the best way to follow up after this?
+[04:46] Chidinma: Just send us a short proposal and maybe a mock demo. I'll loop in the Surulere dev guy when he's free—oh, and Tunde will forward it to Alhaji when he's back from Abuja.
+[04:58] Ginika: Sounds like a plan. I'll send over a summary of what I heard, the open questions we still need answered, and next steps. Thanks both!
+[05:06] Tunde: Thanks, man. Appreciate it. Let's talk soon.

@@ -1,0 +1,148 @@
+{
+  "customer_problem": "Stated by the customer: support volume is high and sometimes backs up when riders are delayed in traffic. Tunde said \"I wouldn't say anything is strictly 'breaking' per se, we just want to modernize.\" The main stated driver is that the MD wants AI in customer support so enterprise clients see them as serious. No other specific operational problem was described. Actual customer tickets are about 180 to 200 a day, not 500, per Chidinma's correction.",
+  "stakeholders": [
+    {
+      "name": "Tunde",
+      "role": "Eko Freight Ops; brought the AI support idea to the call; will forward the proposal to the MD. Does not sign off on budget.",
+      "on_call": true
+    },
+    {
+      "name": "Chidinma",
+      "role": "CS Lead; owns the support team day-to-day, ticket volumes, and the WhatsApp agent setup",
+      "on_call": true
+    },
+    {
+      "name": "Alhaji",
+      "role": "Managing Director; final go/no-go decision-maker; was travelling in Abuja",
+      "on_call": false
+    },
+    {
+      "name": "Surulere developer (unnamed)",
+      "role": "Built and maintains the in-house ticketing system; only engaged when it crashes; knowledge of APIs/webhooks unknown",
+      "on_call": false
+    },
+    {
+      "name": "Company legal contact (unnamed)",
+      "role": "Raised NDPA and data-residency concerns; memo not yet seen by Chidinma",
+      "on_call": false
+    },
+    {
+      "name": "Ginika",
+      "role": "Our side; solutions/discovery lead running this call",
+      "on_call": true
+    }
+  ],
+  "findings": [
+    {
+      "category": "contradiction",
+      "text": "Ticket volume: the initial figure of about 500 tickets a day was later corrected to 180-200 actual customer tickets a day, with the rest being WhatsApp 'ok'/'thank you' replies and internal rider check-ins.",
+      "inferred": false,
+      "evidence": "on a busy day we get like 500 tickets a day easy."
+    },
+    {
+      "category": "contradiction",
+      "text": "WhatsApp staffing: Tunde said two agents share one phone; Chidinma corrected this to three agents as of last month.",
+      "inferred": false,
+      "evidence": "Three now, actually. Since last month."
+    },
+    {
+      "category": "requirement",
+      "text": "The solution must integrate with the existing in-house ticketing system and the WhatsApp channel.",
+      "inferred": false,
+      "evidence": "And it has to work with our system and the WhatsApp thing."
+    },
+    {
+      "category": "requirement",
+      "text": "The shared Excel sheet for corporate accounts stays in use; finance relies on it weekly, so it cannot be replaced.",
+      "inferred": false,
+      "evidence": "We're not switching off the Excel sheet either, finance uses it every Monday."
+    },
+    {
+      "category": "requirement",
+      "text": "Tracking status must be accurate. A previous chatbot vendor gave customers wrong delivery status and was switched off after two weeks.",
+      "inferred": false,
+      "evidence": "It kept telling customers their shipment was delivered when it was still in Ikeja"
+    },
+    {
+      "category": "requirement",
+      "text": "Customer data handling must respect NDPA and data residency (customer data not leaving Nigeria), as raised by the company's legal contact. This has not yet been confirmed or reviewed by the customer's team.",
+      "inferred": false,
+      "evidence": "Our legal guy did mention something about NDPA and customer data not leaving Nigeria"
+    },
+    {
+      "category": "risk",
+      "text": "Data residency and NDPA compliance were deferred by the CS Lead, which leaves a compliance requirement unresolved before a demo or proposal.",
+      "inferred": false,
+      "evidence": "Honestly let's not overcomplicate this right now, we just want to see a demo first."
+    },
+    {
+      "category": "risk",
+      "text": "The in-house ticketing system depends on a single external developer who is only engaged when it crashes, which may affect integration work.",
+      "inferred": false,
+      "evidence": "The developer only comes in when it crashes."
+    },
+    {
+      "category": "gap",
+      "text": "Whether the in-house ticketing system exposes any APIs or webhooks for ticket or tracking status is unknown; the developer has not been asked.",
+      "inferred": false,
+      "evidence": "Uh, I'm not too sure. The developer only comes in when it crashes."
+    },
+    {
+      "category": "gap",
+      "text": "Budget range is unknown. The budget owner is not on the call, and the customer said cost should be low without giving a figure.",
+      "inferred": false,
+      "evidence": "Oh, and obviously it shouldn't cost too much."
+    },
+    {
+      "category": "gap",
+      "text": "Budget authority is unclear: Tunde does not sign off on budget, and the MD's position on spend is not known.",
+      "inferred": false,
+      "evidence": "Budget-wise, I don't really sign off on that."
+    },
+    {
+      "category": "gap",
+      "text": "Success metrics are undefined. The MD's stated interest is perception with enterprise clients, not response time, headcount, or CSAT.",
+      "inferred": false,
+      "evidence": "He just wants us using AI for customer support so when big enterprise clients ask, we look serious."
+    },
+    {
+      "category": "gap",
+      "text": "Breakdown of the 180-200 daily customer tickets by type (e.g. 'where is my package' vs complaints vs billing) was not provided.",
+      "inferred": false,
+      "evidence": "Maybe 180 to 200 a day. Maybe less on Fridays."
+    },
+    {
+      "category": "gap",
+      "text": "Timeline is loosely defined: the customer wants something before the end of next quarter, with no firm pilot date.",
+      "inferred": false,
+      "evidence": "we'd love something before the end of next quarter."
+    },
+    {
+      "category": "gap",
+      "text": "The legal memo referenced on the NDPA point has not been seen by the CS Lead, and its contents are unknown.",
+      "inferred": false,
+      "evidence": "No, I haven't seen it."
+    },
+    {
+      "category": "risk",
+      "text": "Decision timing depends on the MD, who was unavailable for this call, and a deck or prototype must first satisfy him.",
+      "inferred": false,
+      "evidence": "Once we have a deck or a prototype he likes, he'll decide whether we go ahead or not."
+    },
+    {
+      "category": "gap",
+      "text": "How WhatsApp is currently connected (business API vs. app) and whether it can be integrated is not stated.",
+      "inferred": true,
+      "evidence": ""
+    }
+  ],
+  "followup_questions": [
+    "Can the in-house ticketing system expose ticket and tracking status via API or webhook? Can the Surulere developer confirm this before the proposal?",
+    "Which NDPA and data-residency requirements apply, and can legal share the memo so we can scope hosting and data handling?",
+    "What is the breakdown of the 180-200 daily customer tickets by type (tracking, complaints, billing), and what share is answered from tracking data?",
+    "What is the budget range and who holds budget authority? Is the MD's approval needed before a pilot is scoped?",
+    "How is WhatsApp connected today (business API vs. the app on shared phones), and can it route through an integration?",
+    "What would success look like for the MD and for the CS team (response time, deflection rate, CSAT, or enterprise perception)?"
+  ],
+  "suggested_approach": "Treat this as an early-stage opportunity with no firmly stated operational pain, beyond volume backlogs and a MD mandate for visible AI adoption. Before a demo or mock-up, confirm the technical unknowns: API/webhook access to the in-house ticketing system, WhatsApp integration path, and how Excel-based corporate account tracking fits in. Confirm data residency and NDPA requirements with legal early, since the CS Lead deferred them and they may constrain hosting and model choices. Build the demo around accurate, verified tracking lookups given the earlier chatbot failure, and use the corrected 180-200 daily customer ticket figure, not 500. Ask for the MD's success criteria and budget range through Tunde, and plan for the MD to be part of the next conversation. Send the summary and open questions as promised."
+}
