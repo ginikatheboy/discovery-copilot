@@ -4,17 +4,23 @@ import os
 import sys
 from collections import defaultdict
 
-from copilot_v2 import generate_brief
 from eval import run_checks
+from agent_v3 import generate_brief_agent, generate_brief_workflow
 
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 3
-only = sys.argv[2] if len(sys.argv) > 2 else None
+only = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] != "all" else None
+mode = sys.argv[3] if len(sys.argv) > 3 else "workflow"
+
+generate = generate_brief_agent if mode == "agent" else generate_brief_workflow
 
 case_dirs = sorted(d for d in glob.glob("cases/*") if os.path.isdir(d))
 if only:
     case_dirs = [d for d in case_dirs if os.path.basename(d) == only]
 
+print(f"MODE: {mode}")
 overall = []
+totals = defaultdict(float)
+total_runs = 0
 
 for d in case_dirs:
     name = os.path.basename(d)
@@ -26,7 +32,7 @@ for d in case_dirs:
     n_checks = 0
 
     for _ in range(N):
-        brief = generate_brief(transcript)
+        brief, stats = generate(transcript)
         if brief is None:
             continue
         results = run_checks(brief, transcript, expected)
@@ -34,6 +40,9 @@ for d in case_dirs:
         for check, ok in results:
             passes[check] += ok
         scores.append(sum(ok for _, ok in results))
+        for k, v in stats.items():
+            totals[k] += v
+        total_runs += 1
 
     if not scores:
         print(f"{name}: no successful runs")
@@ -48,5 +57,13 @@ for d in case_dirs:
 
 if overall:
     print(f"\nOVERALL: {100 * sum(overall) / len(overall):.0f}% of checks passed")
+    r = total_runs
+    print(
+        f"PER RUN AVERAGE: {totals['steps'] / r:.1f} steps, "
+        f"{totals['tool_calls'] / r:.1f} tool calls, "
+        f"{totals['input_tokens'] / r:.0f} input tokens, "
+        f"{totals['output_tokens'] / r:.0f} output tokens, "
+        f"{totals['seconds'] / r:.1f}s"
+    )
 else:
     print("\nNo cases ran. Check that cases/<name>/ exists with transcript.txt and expected.json.")
