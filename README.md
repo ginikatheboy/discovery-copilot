@@ -249,6 +249,6 @@ To add a case, create `cases/<name>/transcript.txt` and `cases/<name>/expected.j
 ## Author
 
 **Ginika** (Jehohanan Okeke) · Computer Engineering, University of Lagos
-GitHub: [ginikatheboy](https://github.com/ginikatheboy) · LinkedIn: [okeke-jehohanan-a46365120](https://linkedin.com/in/okeke-jehohanan-a46365120)
+GitHub: [ginikatheboy](https://github.com/ginikatheboy) · LinkedIn: [okeke-jehohanan-a46365120](https://linkedin.com/in/okeke-jehohanan)
 
 Built with Claude's help as a pair-programmer. Every result above comes from running the code in this repo.
