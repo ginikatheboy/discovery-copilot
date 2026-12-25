@@ -1,27 +1,41 @@
 # Discovery Copilot
 
-**Turns a messy customer discovery call into a grounded, auditable brief, then measures how trustworthy that brief really is.**
+**A tool-using Claude agent that turns a messy customer discovery call into a brief where every claim is backed by a quote, then proves how trustworthy that brief is.**
 
 ![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)
-![Claude API](https://img.shields.io/badge/Claude-API%20%7C%20Tool%20Use-D97757)
+![Claude API](https://img.shields.io/badge/Claude-API%20%7C%20Tool%20Use%20%7C%20Agent%20Loop-D97757)
 ![Evals](https://img.shields.io/badge/Evals-4%20cases%20%C2%B7%20100%25%20pass-2EA44F)
-![Status](https://img.shields.io/badge/Status-Complete-blue)
+![Demo](https://img.shields.io/badge/Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 
 ---
 
 ## Overview
 
-Solutions teams run technical discovery calls and then have to turn a rambling transcript into something an account executive can act on: who decides, what is unknown, what contradicts what, what to ask next.
+Solutions teams run technical discovery calls, then have to turn a rambling transcript into something an account executive can act on: who decides, what is unknown, what contradicts what, what to ask next.
 
-**Discovery Copilot** does that with the Claude API. Every claim in the brief must carry an **exact quote** from the transcript, or be explicitly flagged as an inference. That one design choice makes the output *checkable by code*, which is what the rest of the project is built around.
+**Discovery Copilot** is a Claude agent built on the Anthropic Python SDK. It reads a transcript, and before it submits its brief it **verifies its own evidence** with a `check_quote` tool and consults a playbook of discovery questions with a `search_playbook` tool. Every finding must carry an **exact quote** from the call, or be flagged as an inference. That one rule makes the output checkable by code.
 
-The project has three parts:
+I built it in three layers:
 
-1. **A workflow (v2):** one Claude call with structured output via tool use.
-2. **An agent (v3):** a tool-using loop that verifies its own quotes and consults a playbook of discovery questions.
-3. **An evaluation framework:** hand-written test calls, deterministic checks, multi-run reliability scoring, and an LLM judge with a bias control.
+1. **An agent** (`agent_v3.py`): a tool loop where Claude decides what to verify and look up.
+2. **A single-call workflow baseline** (`copilot_v2.py`): the simplest thing that could work, kept as a control.
+3. **An evaluation framework**: hand-written test calls, deterministic checks, multi-run reliability scoring, and an LLM judge with bias controls. This is how I tested whether the agent earned its extra cost.
 
-> The test customers and transcripts are fictional. Company and person names are invented.
+> All customers and transcripts are fictional. Company and person names are invented.
+
+---
+
+## Demo
+
+A Streamlit app lets you pick a sample call (or paste your own), run the agent, and watch it work: each tool call as it happens, then the brief with every quote re-verified against the transcript, and the automated eval score.
+
+![Agent tool trace and metrics](docs/demo-agent-trace.png)
+
+![Verified brief with evidence](docs/demo-brief.png)
+
+```bash
+streamlit run demo_app.py
+```
 
 ---
 
@@ -31,10 +45,10 @@ The project has three parts:
 |---|---|
 | Test cases | 4 hand-written calls (messy, clean control, technical, vague) |
 | Deterministic checks passed | **100%** across 4 cases x 3 runs |
-| Workflow vs agent (checks) | Both 100%. Agent used **3.4x the input tokens**, +17% latency |
-| LLM judge, order-swapped | Position bias found: second option won **6 of 8** trials |
-| A/A control (workflow vs workflow) | Judge picked a "winner" in **3 of 4** cases, so run-to-run noise is larger than the agent/workflow gap |
-| Conclusion | Ship the workflow. Keep the agent as a documented experiment |
+| Agent vs single-call baseline (checks) | Both 100%. The agent used **3.4x the input tokens**, +17% latency |
+| LLM judge, order-swapped | Position bias found: the second option won **6 of 8** trials |
+| A/A control (baseline vs baseline) | Judge picked a "winner" in **3 of 4** cases, so run-to-run noise is larger than the agent/baseline gap |
+| Takeaway | The agent works and passes every check, but on these tests it did not beat the cheaper baseline. In production I would default to the baseline and use the agent where verification matters most |
 
 ---
 
@@ -42,20 +56,21 @@ The project has three parts:
 
 ```mermaid
 flowchart LR
-    T[Call transcript] --> W[Workflow v2<br/>1 Claude call]
-    T --> A[Agent v3<br/>tool loop]
+    T[Call transcript] --> A[Agent v3<br/>tool loop]
+    T --> W[Baseline v2<br/>1 Claude call]
 
     A <-->|verify evidence| CQ[check_quote]
     A <-->|question ideas| PB[search_playbook<br/>markdown notes]
 
-    W --> B[Structured brief<br/>submit_brief]
-    A --> B
+    A --> B[Structured brief<br/>submit_brief]
+    W --> B
 
     B --> E[Deterministic checks<br/>eval.py]
     B --> J[LLM judge<br/>order-swapped + A/A control]
 
     E --> R[Per-case reliability<br/>run_eval.py]
     J --> R
+    B --> D[Streamlit demo<br/>demo_app.py]
 ```
 
 ### The brief
@@ -64,20 +79,22 @@ Each brief is a structured object submitted through a `submit_brief` tool:
 
 - `customer_problem`: only problems the customer actually stated
 - `stakeholders`: name, role, and whether they were **on the call**
-- `findings`: category (requirement, contradiction, risk, gap), text, `inferred` flag, and an exact `evidence` quote
+- `findings`: category (requirement, contradiction, risk, gap), text, an `inferred` flag, and an exact `evidence` quote
 - `followup_questions`: at most 6, most important first
 - `suggested_approach`
 
-### Workflow v2 vs agent v3
+### Agent v3 vs baseline v2
 
-| | Workflow v2 | Agent v3 |
+| | Agent v3 | Baseline v2 |
 |---|---|---|
-| Control flow | Fixed in code | Model decides which tools to call |
-| Tools | `submit_brief` | `check_quote`, `search_playbook`, `submit_brief` |
-| Steps | 1 | up to 8 (typically 2 to 3) |
-| Purpose | Fast, cheap, testable | Self-verify quotes, use playbook for better questions |
+| Control flow | Model decides which tools to call | Fixed in code |
+| Tools | `check_quote`, `search_playbook`, `submit_brief` | `submit_brief` |
+| Model calls per run | up to 8 (typically 2 to 3) | 1 |
+| Purpose | Self-verify quotes, use the playbook for sharper questions | Fast, cheap, easy to test |
 
-`check_quote` confirms a quote exists in the transcript and returns the closest line if it doesn't. `search_playbook` searches a small folder of discovery notes (data residency, legacy-system integration, success metrics, decision makers, messaging channels). The playbook is advice for writing questions and is never allowed to be used as evidence.
+`check_quote` confirms a quote exists in the transcript and returns the closest line if it doesn't. `search_playbook` searches a small folder of discovery notes (data residency, legacy-system integration, success metrics, decision makers, messaging channels). The playbook is advice for writing questions. It is never allowed to be used as evidence.
+
+The agent's behaviour is not fixed: on the same call it used the playbook in one run and skipped it in another. That is exactly why it needs evals.
 
 ---
 
@@ -92,7 +109,7 @@ Each brief is a structured object submitted through a `submit_brief` tool:
 | `technical` | Fast-talking CTO | 2M vs 20M events slip, hard SOC 2 requirement, second-hand CEO deadline, absent security approver |
 | `vague` | Low-engagement owner | Timeline contradiction, refused budget, unclear authority, unnamed software, vague goal |
 
-### Deterministic checks (no API cost to re-run)
+### Deterministic checks (free to re-run)
 
 | Check | What it catches |
 |---|---|
@@ -108,29 +125,29 @@ Each brief is a structured object submitted through a `submit_brief` tool:
 
 ### Reliability, not one lucky run
 
-`run_eval.py` runs every case N times and reports the average score plus every **flaky** check, since model output varies between runs.
+`run_eval.py` runs every case N times and reports the average score plus every **flaky** check, because model output varies between runs.
 
 ### LLM judge
 
 Follow-up question quality can't be checked by code, so `judge.py` and `judge2.py` use a stronger model (Sonnet) to compare question sets blind on five criteria: critical unknowns, specificity, prioritisation, non-redundancy and grounding. Two controls guard against a bad judge:
 
 - **Order swap:** every pair is judged both ways, and a verdict only counts if it survives the swap.
-- **A/A control:** the workflow is compared against *another run of itself*. If the judge declares clear winners there, its "wins" are mostly noise.
+- **A/A control:** the baseline is compared against *another run of itself*. If the judge declares clear winners there, its "wins" are mostly noise.
 
 ---
 
 ## Results
 
-### Workflow vs agent (average per run, 4 cases x 3 runs)
+### Agent vs baseline (average per run, 4 cases x 3 runs)
 
-| | Workflow v2 | Agent v3 |
+| | Agent v3 | Baseline v2 |
 |---|---|---|
 | Checks passed | 100% | 100% |
-| Model calls | 1 | 2.0 |
-| Tool calls | 0 | 11.5 |
-| Input tokens | 2,395 | 8,144 |
-| Output tokens | 3,402 | 3,903 |
-| Latency | 14.3 s | 16.7 s |
+| Model calls | 2.0 | 1 |
+| Tool calls | 11.5 | 0 |
+| Input tokens | 8,144 | 2,395 |
+| Output tokens | 3,903 | 3,402 |
+| Latency | 16.7 s | 14.3 s |
 
 ### Per-case checks
 
@@ -144,19 +161,18 @@ Follow-up question quality can't be checked by code, so `judge.py` and `judge2.p
 ### What the judge showed
 
 - **Position bias:** across 8 judged trials, the option shown second won 6. Naive pairwise judging would have been misleading.
-- **A/A control:** two runs of the *same* workflow got a clear winner in 3 of 4 cases. Run-to-run variation in question quality is larger than any difference between workflow and agent.
-- **Agent vs workflow (order-swapped):** agent 2, workflow 1, inconclusive 1. Not distinguishable from noise.
-- **Agent tool use is not stable:** the agent used the playbook on the Eko call in one run and not at all in another.
+- **A/A control:** two runs of the *same* baseline got a clear winner in 3 of 4 cases. Run-to-run variation in question quality is larger than any difference between agent and baseline.
+- **Agent vs baseline (order-swapped):** agent 2, baseline 1, inconclusive 1. Not distinguishable from noise.
 
 ### Conclusion
 
-On every check I can verify with code, the workflow and the agent are equal, and the agent costs about 3.4x the input tokens. On question quality, the comparison is inconclusive at this sample size. So the workflow is the default. The agent stays in the repo as a documented experiment, and the next step is more samples per case, not more tools.
+On every check I can verify with code, the agent and the baseline are equal, and the agent costs about 3.4x the input tokens. On question quality the comparison is inconclusive at this sample size. So the agent is a working, tested system, but the honest recommendation is to default to the simpler baseline and reserve the agent for cases where self-verification and playbook lookups are worth the cost. The next step is more samples per case, not more tools.
 
 ---
 
 ## What Went Wrong (and How I Found It)
 
-Most of the value in this project came from debugging the **evaluation**, not just the model.
+Most of the value in this project came from debugging the **evaluation**, not only the model.
 
 | Problem | How it showed up | Fix |
 |---|---|---|
@@ -165,7 +181,7 @@ Most of the value in this project came from debugging the **evaluation**, not ju
 | Escape-code false positive | `json.dumps` turned an apostrophe into `\u2019`, which my number check read as the year "2019". It also silently disabled my `₦` check | `ensure_ascii=False` |
 | Over-strict number check | "Thirty days" in the call vs "30 days" in the brief, and derived maths like 120 x 30 | Map number words to digits, and check only claims the model says were stated |
 | Findings that report nothing | A "contradiction" saying "no contradictions found" | Prompt rule: never create a finding to say nothing was found |
-| Second-hand claims upgraded to fact | "Target is March, **set by** the CEO" when the CTO only said the CEO *wants* it | Attribution rule and a dedicated check. Technical case went from 13/14 to **14/14** with no regression elsewhere |
+| Second-hand claims upgraded to fact | "Target is March, **set by** the CEO" when the CTO only said the CEO *wants* it | Attribution rule and a dedicated check. The technical case went from 13/14 to **14/14** with no regression elsewhere |
 | Biased judge | Second option won 6 of 8 trials | Order swap plus A/A control |
 
 ---
@@ -174,12 +190,14 @@ Most of the value in this project came from debugging the **evaluation**, not ju
 
 ```
 discovery-copilot/
-├── copilot_v2.py        # Workflow: one call, structured output, evidence quotes
 ├── agent_v3.py          # Agent: tool loop with check_quote and search_playbook
+├── copilot_v2.py        # Baseline: one call, structured output, evidence quotes
+├── demo_app.py          # Streamlit demo with live tool trace and verified quotes
 ├── eval.py              # Deterministic checks
-├── run_eval.py          # Multi-case, multi-run reliability (workflow or agent)
+├── run_eval.py          # Multi-case, multi-run reliability (agent or baseline)
 ├── judge.py             # LLM judge (order-swapped pairwise comparison)
 ├── judge2.py            # Judge with A/A control and playbook-use logging
+├── docs/                # Demo screenshots
 ├── playbook/            # Discovery notes the agent can search
 │   ├── data_residency.md
 │   ├── legacy_integration.md
@@ -203,7 +221,7 @@ cd discovery-copilot
 
 python3 -m venv venv
 source venv/bin/activate
-pip install anthropic python-dotenv
+pip install anthropic python-dotenv streamlit
 
 echo "ANTHROPIC_API_KEY=your-key-here" > .env   # .env is git-ignored
 ```
@@ -211,15 +229,15 @@ echo "ANTHROPIC_API_KEY=your-key-here" > .env   # .env is git-ignored
 ## Usage
 
 ```bash
-# Generate one brief with the workflow
-python3 copilot_v2.py
+# Interactive demo
+streamlit run demo_app.py
 
 # Watch the agent work, with a live tool trace
 python3 agent_v3.py cases/technical/transcript.txt
 
 # Reliability: all cases, 3 runs each
-python3 run_eval.py 3 all workflow
 python3 run_eval.py 3 all agent
+python3 run_eval.py 3 all workflow
 
 # LLM judge with A/A control
 python3 judge2.py
@@ -231,6 +249,7 @@ To add a case, create `cases/<name>/transcript.txt` and `cases/<name>/expected.j
 
 ## Limitations
 
+- **Quote checks prove a quote exists, not that it supports the claim.** In one demo run, a finding correctly quoted "we'd love something before the end of next quarter" but added that this was "his own wish, not a formal date". The quote is real, but that interpretation goes beyond it. My checks don't catch this yet. A second model call that checks whether each quote actually supports its finding is the next improvement.
 - **Small, hand-written test set.** Four fictional calls. The prompt was tuned while looking at three of them, so 100% overstates real-world performance. The `vague` case was run before any tuning and is the fairest test.
 - **One judge model family.** Generator and judge are both Claude models, and the judge may favour its own style.
 - **One sample per case in the judge comparison.** Not enough to separate small effects from noise.
@@ -238,7 +257,8 @@ To add a case, create `cases/<name>/transcript.txt` and `cases/<name>/expected.j
 
 ## What I'd Do Next
 
-- Run many samples per case and compare **absolute** rubric scores, so noise can be averaged out
+- Add a "does this quote support this claim?" verification step
+- Run many samples per case and compare **absolute** rubric scores, so noise averages out
 - Add held-out test cases that are never used for prompt tuning
 - Test with anonymised real transcripts
 - Trigger the playbook step only when the call touches a relevant topic, instead of leaving it to the model each time
